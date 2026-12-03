@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siber Güvenlik Akademisi - Vaka Analizi Oyunu</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Space Grotesk -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome İkonları -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js (Ses efektleri için) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top right, #0f172a, #1e1b4b, #090d16);
+            min-height: 100vh;
+            color: #f8fafc;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        /* Özel Kart ve Animasyon Efektleri */
+        .cyber-card {
+            background: rgba(30, 41, 59, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+        }
+        .option-btn {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3);
+        }
+        .option-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(56, 189, 248, 0.3); }
+            50% { box-shadow: 0 0 25px rgba(56, 189, 248, 0.6); }
+        }
+        .glow-badge {
+            animation: pulseGlow 3s infinite;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 sm:p-6">
+
+    <!-- Üst Bilgi Çubuğu (Oyun Başladığında Görünür) -->
+    <header id="game-header" class="hidden w-full max-w-3xl mb-4 flex flex-wrap items-center justify-between gap-3 cyber-card rounded-2xl p-4">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-indigo-600/30 border border-indigo-400/40 flex items-center justify-center text-indigo-300">
+                <i class="fa-solid fa-shield-halved text-lg"></i>
+            </div>
+            <div>
+                <span id="stage-badge" class="text-xs font-semibold uppercase tracking-wider text-sky-400">1. Bölüm: CIA Üçlüsü</span>
+                <h2 id="question-counter" class="text-sm sm:text-base font-bold text-white">Vaka 1 / 10</h2>
+            </div>
+        </div>
+
+        <!-- İlerleme Çubuğu -->
+        <div class="flex-1 max-w-xs mx-2 hidden sm:block">
+            <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden border border-slate-700">
+                <div id="progress-bar" class="bg-gradient-to-r from-sky-400 to-indigo-500 h-2.5 rounded-full transition-all duration-500" style="width: 10%"></div>
+            </div>
+        </div>
+
+        <!-- Puan ve Ses Kontrolü -->
+        <div class="flex items-center gap-3">
+            <div class="bg-slate-900/80 border border-emerald-500/30 px-3.5 py-1.5 rounded-xl flex items-center gap-2">
+                <i class="fa-solid fa-star text-amber-400 text-sm"></i>
+                <span id="score-display" class="font-bold text-emerald-400 text-sm sm:text-base">0 Puan</span>
+            </div>
+            <button id="sound-toggle" onclick="toggleSound()" title="Sesi Aç/Kapat" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 flex items-center justify-center text-slate-300 transition">
+                <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ANA KAPSAYICI -->
+    <main class="w-full max-w-3xl">
+
+        <!-- 1. GİRİŞ EKRANI -->
+        <section id="start-screen" class="cyber-card rounded-3xl p-6 sm:p-10 text-center fade-in">
+            <div class="inline-flex flex-col items-center gap-1 px-5 py-2 rounded-2xl bg-sky-500/10 border border-sky-400/30 text-sky-300 text-xs sm:text-sm font-semibold mb-6 glow-badge">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-user-secret"></i>
+                    <span>6. Sınıf Bilişim Teknolojileri ve Yazılım</span>
+                </div>
+                <span class="text-xs font-medium text-indigo-300">Bilfen Eğitim Kurumları</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-4xl font-bold text-white mb-4 tracking-tight">
+                Siber Güvenlik Akademisi:<br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-400">Vaka Analizi</span>
+            </h1>
+
+            <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto mb-8 leading-relaxed">
+                Siber dünyadaki tehditleri çözmeye hazır mısın? İki bölümden oluşan bu görevde önce <strong>Bilgi Güvenliğinin Temel Bileşenlerini (CIA)</strong> ayırt edecek, ardından karşılaşılan tehditlere karşı <strong>en doğru güvenlik önlemini</strong> seçeceksin.
+            </p>
+
+            <!-- Bölüm Tanıtım Kartları -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left mb-8">
+                <div class="bg-slate-900/60 border border-slate-700/80 rounded-2xl p-4">
+                    <div class="flex items-center gap-2.5 text-sky-400 font-bold mb-1.5">
+                        <span class="w-7 h-7 rounded-lg bg-sky-500/20 flex items-center justify-center text-sm">1</span>
+                        <h3>1. Bölüm: CIA Üçlüsü (5 Vaka)</h3>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400">
+                        Verilen siber olaylarda <strong>Gizlilik, Bütünlük</strong> veya <strong>Erişilebilirlik</strong> ilkelerinden hangisinin ihlal edildiğini tespit et.
+                    </p>
+                </div>
+
+                <div class="bg-slate-900/60 border border-slate-700/80 rounded-2xl p-4">
+                    <div class="flex items-center gap-2.5 text-indigo-400 font-bold mb-1.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-500/20 flex items-center justify-center text-sm">2</span>
+                        <h3>2. Bölüm: Güvenlik Önlemleri (5 Vaka)</h3>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400">
+                        Günlük hayatta karşılaşılan siber riskleri incele ve bu durumu önleyecek <strong>tek doğru güvenlik adımını</strong> seç.
+                    </p>
+                </div>
+            </div>
+
+            <button onclick="startGame()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-base sm:text-lg shadow-lg shadow-indigo-500/30 transition transform hover:scale-105 flex items-center justify-center gap-3 mx-auto">
+                <i class="fa-solid fa-play"></i>
+                <span>Göreve Başla</span>
+            </button>
+        </section>
+
+        <!-- 2. BÖLÜM GEÇİŞ EKRANI (5. Sorudan Sonra) -->
+        <section id="transition-screen" class="hidden cyber-card rounded-3xl p-6 sm:p-10 text-center fade-in">
+            <div class="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-400 flex items-center justify-center text-3xl mx-auto mb-5">
+                <i class="fa-solid fa-check-double"></i>
+            </div>
+            <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">1. Bölüm Tamamlandı!</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white mt-2 mb-3">Harika İş Çıkardın Dedektif!</h2>
+            <p class="text-slate-300 text-sm sm:text-base max-w-lg mx-auto mb-6">
+                CIA Üçlüsü (Gizlilik, Bütünlük, Erişilebilirlik) vakalarını başarıyla inceledin. Şimdi <strong>2. Bölüme</strong> geçiyoruz: Siber ortamdaki 5 yeni vakayı inceleyip alınması gereken <strong>en doğru güvenlik önlemini</strong> belirleyeceksin.
+            </p>
+            <div class="inline-block bg-slate-900/80 border border-slate-700 rounded-2xl px-6 py-3 mb-8">
+                <span class="text-slate-400 text-sm">Şu Anki Puanın: </span>
+                <span id="mid-score" class="text-xl font-bold text-amber-400 ml-1">0</span>
+            </div>
+            <div>
+                <button onclick="continueToPart2()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white font-bold text-base sm:text-lg shadow-lg shadow-purple-500/30 transition transform hover:scale-105 flex items-center justify-center gap-3 mx-auto">
+                    <span>2. Bölüme Geç</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. SORU / VAKA EKRANI -->
+        <section id="quiz-screen" class="hidden cyber-card rounded-3xl p-5 sm:p-8 fade-in">
+            <!-- Vaka Başlığı ve Etiketi -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-4 border-b border-slate-700/70">
+                <div class="flex items-center gap-2.5">
+                    <span id="case-icon-box" class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center">
+                        <i id="case-icon" class="fa-solid fa-folder-open"></i>
+                    </span>
+                    <div>
+                        <h3 id="case-title" class="font-bold text-white text-base sm:text-lg">Vaka #1: Meraklı Bakışlar</h3>
+                        <p id="case-subtitle" class="text-xs text-slate-400">Hangi bilgi güvenliği bileşeni ihlal edilmiştir?</p>
+                    </div>
+                </div>
+                <span id="part-pill" class="px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                    Bölüm 1 • CIA Üçlüsü
+                </span>
+            </div>
+
+            <!-- Vaka Metni Kutusu -->
+            <div class="bg-slate-900/80 border-l-4 border-sky-400 rounded-r-2xl p-4 sm:p-5 mb-6 shadow-inner">
+                <p id="case-text" class="text-slate-100 text-sm sm:text-base leading-relaxed">
+                    <!-- Vaka açıklaması JS ile doldurulacak -->
+                </p>
+            </div>
+
+            <!-- Seçenekler Alanı (3 Seçenek) -->
+            <div id="options-container" class="space-y-3 mb-6">
+                <!-- Seçenek butonları JS ile oluşturulacak -->
+            </div>
+
+            <!-- Geri Bildirim (Açıklama) Kutusu -->
+            <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 mb-6 border transition-all">
+                <div class="flex items-start gap-3">
+                    <div id="feedback-icon" class="mt-0.5 text-xl"></div>
+                    <div>
+                        <h4 id="feedback-title" class="font-bold text-base mb-1"></h4>
+                        <p id="feedback-explanation" class="text-sm leading-relaxed opacity-95"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sonraki Vaka Butonu -->
+            <div class="flex justify-end">
+                <button id="next-btn" onclick="nextQuestion()" class="hidden w-full sm:w-auto px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm sm:text-base transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/30">
+                    <span id="next-btn-text">Sonraki Vaka</span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- 4. SONUÇ EKRANI -->
+        <section id="result-screen" class="hidden cyber-card rounded-3xl p-6 sm:p-10 text-center fade-in">
+            <div id="trophy-box" class="w-20 h-20 rounded-3xl bg-amber-500/20 border border-amber-400/40 text-amber-400 flex items-center justify-center text-4xl mx-auto mb-5 shadow-lg shadow-amber-500/20">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+
+            <span id="rank-badge" class="inline-block px-4 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-bold uppercase tracking-wider mb-2">
+                Baş Siber Dedektif
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white mb-2">Görev Tamamlandı!</h2>
+            <p id="result-message" class="text-slate-300 text-sm sm:text-base max-w-md mx-auto mb-6">
+                Tüm siber vakaları başarıyla analiz ettin.
+            </p>
+
+            <!-- İstatistik Kartları -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 max-w-lg mx-auto mb-8">
+                <div class="bg-slate-900/70 border border-slate-700 rounded-2xl p-3 sm:p-4">
+                    <div class="text-xs text-slate-400 mb-1">Toplam Puan</div>
+                    <div id="final-score" class="text-xl sm:text-2xl font-bold text-amber-400">100</div>
+                </div>
+                <div class="bg-slate-900/70 border border-slate-700 rounded-2xl p-3 sm:p-4">
+                    <div class="text-xs text-slate-400 mb-1">1. Bölüm (CIA)</div>
+                    <div id="part1-score" class="text-xl sm:text-2xl font-bold text-sky-400">5/5</div>
+                </div>
+                <div class="bg-slate-900/70 border border-slate-700 rounded-2xl p-3 sm:p-4">
+                    <div class="text-xs text-slate-400 mb-1">2. Bölüm (Önlem)</div>
+                    <div id="part2-score" class="text-xl sm:text-2xl font-bold text-emerald-400">5/5</div>
+                </div>
+            </div>
+
+            <button onclick="restartGame()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-base shadow-lg shadow-indigo-500/30 transition transform hover:scale-105 flex items-center justify-center gap-2 mx-auto">
+                <i class="fa-solid fa-rotate-right"></i>
+                <span>Tekrar Oyna</span>
+            </button>
+        </section>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // OYUN VERİLERİ (10 VAKA: 5 CIA + 5 ÖNLEM)
+        // ==========================================
+        const casesData = [
+            // --- BÖLÜM 1: CIA ÜÇLÜSÜNÜ AYIRT ETME (5 VAKA) ---
+            {
+                part: 1,
+                title: "Vaka #1: İzinsiz Erişim",
+                icon: "fa-eye",
+                text: "6. sınıf öğrencisi Mert, bilgisayar laboratuvarında ders bitiminde e-Okul hesabından çıkış yapmayı unutur. Sonraki derste bilgisayara oturan başka bir öğrenci, Mert'in açık kalan hesabından tüm sınav notlarını ve devamsızlık bilgilerini inceler.",
+                options: [
+                    {
+                        label: "Gizlilik (Confidentiality)",
+                        desc: "Bilginin yalnızca yetkili kişilerce görülmesi ilkesi",
+                        icon: "fa-user-lock"
+                    },
+                    {
+                        label: "Bütünlük (Integrity)",
+                        desc: "Bilginin değiştirilmeden orijinal halini koruması ilkesi",
+                        icon: "fa-file-shield"
+                    },
+                    {
+                        label: "Erişilebilirlik (Availability)",
+                        desc: "Bilgiye ihtiyaç duyulduğu her an ulaşılabilmesi ilkesi",
+                        icon: "fa-server"
+                    }
+                ],
+                correctIndex: 0,
+                explanation: "Doğru Cevap: Gizlilik! Mert'in kişisel notları değiştirilmemiş veya silinmemiştir; ancak yetkisiz bir kişi tarafından görüntülendiği için bilginin mahremiyeti yani 'Gizlilik' ilkesi ihlal edilmiştir."
+            },
+            {
+                part: 1,
+                title: "Vaka #2: Değiştirilen Ödev Dosyası",
+                icon: "fa-file-pen",
+                text: "Zeynep, Fen Bilimleri projesi için hazırladığı sunum dosyasını ortak kullanılan okul bilgisayarına kaydeder. Ertesi gün dosyayı açtığında, birisinin sunumdaki grafik verilerini değiştirdiğini ve kendi adını sildiğini fark eder.",
+                options: [
+                    {
+                        label: "Gizlilik (Confidentiality)",
+                        desc: "Bilginin yalnızca yetkili kişilerce görülmesi ilkesi",
+                        icon: "fa-user-lock"
+                    },
+                    {
+                        label: "Bütünlük (Integrity)",
+                        desc: "Bilginin değiştirilmeden orijinal halini koruması ilkesi",
+                        icon: "fa-file-shield"
+                    },
+                    {
+                        label: "Erişilebilirlik (Availability)",
+                        desc: "Bilgiye ihtiyaç duyulduğu her an ulaşılabilmesi ilkesi",
+                        icon: "fa-server"
+                    }
+                ],
+                correctIndex: 1,
+                explanation: "Doğru Cevap: Bütünlük! Dosyanın içeriği yetkisiz bir kişi tarafından değiştirilmiş ve doğruluğu bozulmuştur. Verinin orijinalliğinin bozulması 'Bütünlük' ihlalidir."
+            },
+            {
+                part: 1,
+                title: "Vaka #3: Çöken Kütüphane Sistemi",
+                icon: "fa-triangle-exclamation",
+                text: "Belediye kütüphanesinin çevrimiçi kitap arama sistemine yönelik yoğun bir siber saldırı (DDoS) gerçekleştirilir. Sunucular aşırı yüklenerek kapanır ve öğrenciler ödevleri için gün boyunca sisteme giriş yapıp kaynaklara ulaşamaz.",
+                options: [
+                    {
+                        label: "Gizlilik (Confidentiality)",
+                        desc: "Bilginin yalnızca yetkili kişilerce görülmesi ilkesi",
+                        icon: "fa-user-lock"
+                    },
+                    {
+                        label: "Bütünlük (Integrity)",
+                        desc: "Bilginin değiştirilmeden orijinal halini koruması ilkesi",
+                        icon: "fa-file-shield"
+                    },
+                    {
+                        label: "Erişilebilirlik (Availability)",
+                        desc: "Bilgiye ihtiyaç duyulduğu her an ulaşılabilmesi ilkesi",
+                        icon: "fa-server"
+                    }
+                ],
+                correctIndex: 2,
+                explanation: "Doğru Cevap: Erişilebilirlik! Yetkili kullanıcılar (öğrenciler) ihtiyaç duydukları anda sisteme ve bilgilere ulaşamadıkları için 'Erişilebilirlik' ilkesi ihlal edilmiştir."
+            },
+            {
+                part: 1,
+                title: "Vaka #4: Şifresiz Kafede Mesaj Okuma",
+                icon: "fa-wifi",
+                text: "Kerem, bir alışveriş merkezindeki şifresiz halka açık Wi-Fi ağına bağlanarak arkadaşına özel mesajlar gönderir. Aynı ağda bulunan kötü niyetli bir kişi, ağ trafiğini dinleyerek Kerem'in yazdığı mesajları kendi ekranında okur.",
+                options: [
+                    {
+                        label: "Gizlilik (Confidentiality)",
+                        desc: "Bilginin yalnızca yetkili kişilerce görülmesi ilkesi",
+                        icon: "fa-user-lock"
+                    },
+                    {
+                        label: "Bütünlük (Integrity)",
+                        desc: "Bilginin değiştirilmeden orijinal halini koruması ilkesi",
+                        icon: "fa-file-shield"
+                    },
+                    {
+                        label: "Erişilebilirlik (Availability)",
+                        desc: "Bilgiye ihtiyaç duyulduğu her an ulaşılabilmesi ilkesi",
+                        icon: "fa-server"
+                    }
+                ],
+                correctIndex: 0,
+                explanation: "Doğru Cevap: Gizlilik! İki kişi arasında kalması gereken özel yazışmaların üçüncü bir kişi tarafından ele geçirilip okunması doğrudan 'Gizlilik' ilkesinin ihlalidir."
+            },
+            {
+                part: 1,
+                title: "Vaka #5: Kilitlenen Fotoğraflar",
+                icon: "fa-lock",
+                text: "Elif'in bilgisayarına indirdiği sahte bir program yüzünden fidye yazılımı (ransomware) bulaşır. Zararlı yazılım bilgisayardaki tüm aile fotoğraflarını şifreler ve Elif kendi bilgisayarındaki fotoğrafları artık hiçbir şekilde açamaz.",
+                options: [
+                    {
+                        label: "Gizlilik (Confidentiality)",
+                        desc: "Bilginin yalnızca yetkili kişilerce görülmesi ilkesi",
+                        icon: "fa-user-lock"
+                    },
+                    {
+                        label: "Bütünlük (Integrity)",
+                        desc: "Bilginin değiştirilmeden orijinal halini koruması ilkesi",
+                        icon: "fa-file-shield"
+                    },
+                    {
+                        label: "Erişilebilirlik (Availability)",
+                        desc: "Bilgiye ihtiyaç duyulduğu her an ulaşılabilmesi ilkesi",
+                        icon: "fa-server"
+                    }
+                ],
+                correctIndex: 2,
+                explanation: "Doğru Cevap: Erişilebilirlik! Fidye yazılımları dosyaları kilitleyerek gerçek sahibinin kendi verilerine erişmesini engeller. Bu durum 'Erişilebilirlik' ilkesini ortadan kaldırır."
+            },
+
+            // --- BÖLÜM 2: SİBER GÜVENLİK ÖNLEMLERİ (5 VAKA) ---
+            {
+                part: 2,
+                title: "Vaka #6: Sahte Kargo Mesajı (Oltalama)",
+                icon: "fa-envelope-open-text",
+                text: "Can'ın telefonuna 'Kargonuz adres yetersizliğinden teslim edilemedi. 15 TL ek ücret ödemek ve adresi güncellemek için hemen tıklayın: http://kargo-teslimat-bilgi.xyz' şeklinde bir SMS gelir. Can bu tuzağa düşmemek için hangi önlemi almalıdır?",
+                options: [
+                    {
+                        label: "Bağlantıya tıklayıp sanal kart ile ödeme yapmak",
+                        desc: "Sadece 15 TL olduğu için işlemi hızlıca tamamlamak",
+                        icon: "fa-credit-card"
+                    },
+                    {
+                        label: "Göndericiyi ve web adresini (URL) kontrol edip bağlantıya tıklamadan mesajı silmek",
+                        desc: "Resmi kargo firmasının uygulamasından veya sitesinden durumu sorgulamak",
+                        icon: "fa-magnifying-glass-shield"
+                    },
+                    {
+                        label: "Mesajı sınıf arkadaşlarına iletip onların da tıklayıp tıklamadığını sormak",
+                        desc: "Bağlantının güvenli olup olmadığını başkalarına denetmek",
+                        icon: "fa-share-nodes"
+                    }
+                ],
+                correctIndex: 1,
+                explanation: "Doğru Önlem: Oltalama (Phishing) saldırılarında panik veya merak uyandıran sahte bağlantılar gönderilir. Tanınmayan ve resmi olmayan web adreslerine (URL) asla tıklanmamalı, işlemler resmi site/uygulama üzerinden kontrol edilmelidir."
+            },
+            {
+                part: 2,
+                title: "Vaka #7: Tahmin Edilebilir Parola",
+                icon: "fa-key",
+                text: "Selin; e-posta, oyun platformu ve eğitim portallarının tamamında 'selin2014' parolasını kullanmaktadır. Bir oyun sitesinin veri tabanı sızdırıldığında, saldırganlar Selin'in e-posta hesabını da ele geçirir. Selin hangi güvenlik önlemini almalıydı?",
+                options: [
+                    {
+                        label: "Parolasının sonuna sadece bir nokta ekleyerek 'selin2014.' yapmak",
+                        desc: "Tüm hesaplarda yine aynı parolayı kullanmaya devam etmek",
+                        icon: "fa-pen"
+                    },
+                    {
+                        label: "Parolasını unutmamak için sosyal medya profil biyografisine yazmak",
+                        desc: "İhtiyaç duyduğunda kolayca bakabilmek",
+                        icon: "fa-note-sticky"
+                    },
+                    {
+                        label: "Her hesap için harf, rakam ve özel karakter içeren farklı güçlü parolalar belirleyip İki Aşamalı Doğrulamayı (2FA) açmak",
+                        desc: "Parola çalınsa bile ek doğrulama koduyla hesabı korumak",
+                        icon: "fa-shield-halved"
+                    }
+                ],
+                correctIndex: 2,
+                explanation: "Doğru Önlem: İsim ve doğum yılı içeren parolalar çok kolay kırılır. Her platform için benzersiz, karmaşık parolalar oluşturmak ve İki Aşamalı Doğrulama (2FA) kullanmak hesap ele geçirilmelerini önler."
+            },
+            {
+                part: 2,
+                title: "Vaka #8: Ücretsiz Oyun Hilesi Tuzağı",
+                icon: "fa-gamepad",
+                text: "Arda, çok sevdiği oyunda sınırsız elmas kazanmak için resmi olmayan bir forum sitesinden 'Elmas_Hilesi_Kurulum.exe' adlı bir dosya indirir. Dosyayı çalıştırdığında bilgisayarının aşırı yavaşladığını ve kamerasının ışığının kendiliğinden yandığını görür. Arda hangi önlemi almalıydı?",
+                options: [
+                    {
+                        label: "Bilgisayarın ekran parlaklığını kısarak ısınmasını engellemek",
+                        desc: "Donanım performansını artırmaya çalışmak",
+                        icon: "fa-sun"
+                    },
+                    {
+                        label: "Bilinmeyen kaynaklardan dosya indirmemek ve güncel bir antivirüs yazılımı kullanmak",
+                        desc: "Yazılımları yalnızca resmi mağaza ve güvenilir kaynaklardan edinmek",
+                        icon: "fa-virus-slash"
+                    },
+                    {
+                        label: "Modemi kapatıp açarak oyuna tekrar girmeyi denemek",
+                        desc: "İnternet bağlantısını yenilemek",
+                        icon: "fa-router"
+                    }
+                ],
+                correctIndex: 1,
+                explanation: "Doğru Önlem: 'Ücretsiz oyun/hile' vaadiyle sunulan dosyalar genellikle casus yazılım (spyware) veya truva atı (trojan) içerir. Kaynağı belirsiz .exe dosyaları indirilmemeli ve aktif bir antivirüs programı kullanılmalıdır."
+            },
+            {
+                part: 2,
+                title: "Vaka #9: Kafe Wi-Fi Ağında Alışveriş",
+                icon: "fa-mug-hot",
+                text: "Burak, bir kafede otururken şifresiz herkese açık Wi-Fi ağına bağlanır ve kredi kartı bilgilerini girerek kitap siparişi vermek ister. Kişisel ve finansal verilerinin çalınmaması için Burak ne yapmalıdır?",
+                options: [
+                    {
+                        label: "Halka açık ağlarda kart/şifre girişi yapmamalı, kendi mobil internetini (hücresel veri) kullanmalıdır",
+                        desc: "Güvenli ve şifreli bir bağlantı üzerinden işlem gerçekleştirmek",
+                        icon: "fa-signal"
+                    },
+                    {
+                        label: "Tarayıcı geçmişini temizleyerek alışverişi tamamlamalıdır",
+                        desc: "İşlem bittikten sonra çerezleri silmek",
+                        icon: "fa-broom"
+                    },
+                    {
+                        label: "Alışveriş sitesine gizli sekmeden girerek kredi kartı bilgilerini yazmalıdır",
+                        desc: "Tarayıcının gizli modunu aktif etmek",
+                        icon: "fa-user-secret"
+                    }
+                ],
+                correctIndex: 0,
+                explanation: "Doğru Önlem: Tarayıcıdaki 'Gizli Sekme' yalnızca cihazınızdaki geçmişi kaydetmez; ağ üzerindeki veri dinleme saldırılarına karşı korumaz. Şifresiz ortak Wi-Fi ağlarında asla kart bilgisi veya şifre girilmemelidir."
+            },
+            {
+                part: 2,
+                title: "Vaka #10: Ertelenen Güncellemeler",
+                icon: "fa-arrows-rotate",
+                text: "Deniz'in tabletinde haftalardır 'İşletim Sistemi Güvenlik Güncellemesi Mevcut' uyarısı çıkmaktadır; ancak Deniz oyununu bölmemek için sürekli 'Daha Sonra Hatırlat' seçeneğine basmaktadır. Bu alışkanlığın riskini önlemek için Deniz ne yapmalıdır?",
+                options: [
+                    {
+                        label: "Bildirim ayarlarından güncelleme uyarılarını tamamen kapatmalıdır",
+                        desc: "Ekranda uyarı çıkmasını engellemek",
+                        icon: "fa-bell-slash"
+                    },
+                    {
+                        label: "Sistem ve uygulama güncellemelerini zamanında yükleyerek güvenlik açıklarını kapatmalıdır",
+                        desc: "Cihazı en güncel koruma yamalarıyla tutmak",
+                        icon: "fa-shield-virus"
+                    },
+                    {
+                        label: "Tabletin tarih ve saat ayarını bir yıl geriye almalıdır",
+                        desc: "Sistemin eski sürüm olduğunu fark etmemesini sağlamak",
+                        icon: "fa-clock-rotate-left"
+                    }
+                ],
+                correctIndex: 1,
+                explanation: "Doğru Önlem: Yazılım güncellemeleri sadece yeni özellikler getirmez; aynı zamanda siber saldırganların keşfettiği güvenlik açıklarını (yamaları) kapatır. Güncellemeleri ertelemek cihazı saldırılara açık hale getirir."
+            }
+        ];
+
+        // ==========================================
+        // DURUM DEĞİŞKENLERİ (STATE)
+        // ==========================================
+        let currentIndex = 0;
+        let totalScore = 0;
+        let part1Correct = 0;
+        let part2Correct = 0;
+        let answeredCurrent = false;
+        let soundEnabled = true;
+
+        // ==========================================
+        // SES EFEKTLERİ (Tone.js)
+        // ==========================================
+        function playTone(type) {
+            if (!soundEnabled) return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const synth = new Tone.Synth().toDestination();
+                if (type === 'correct') {
+                    synth.triggerAttackRelease("C5", "16n");
+                    setTimeout(() => synth.triggerAttackRelease("E5", "16n"), 90);
+                    setTimeout(() => synth.triggerAttackRelease("G5", "8n"), 180);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease("E3", "8n");
+                    setTimeout(() => synth.triggerAttackRelease("C3", "4n"), 140);
+                } else if (type === 'click') {
+                    synth.triggerAttackRelease("A4", "32n");
+                }
+            } catch (e) {
+                // Ses başlatılamazsa sessizce devam et
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            icon.className = soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-slate-500';
+        }
+
+        // ==========================================
+        // EKRAN GEÇİŞLERİ VE OYUN AKIŞI
+        // ==========================================
+        function startGame() {
+            playTone('click');
+            currentIndex = 0;
+            totalScore = 0;
+            part1Correct = 0;
+            part2Correct = 0;
+
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('transition-screen').classList.add('hidden');
+            document.getElementById('game-header').classList.remove('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+
+            updateHeader();
+            renderQuestion();
+        }
+
+        function updateHeader() {
+            const currentCase = casesData[currentIndex];
+            const stageBadge = document.getElementById('stage-badge');
+            const counter = document.getElementById('question-counter');
+            const progress = document.getElementById('progress-bar');
+            const scoreDisplay = document.getElementById('score-display');
+
+            if (currentCase.part === 1) {
+                stageBadge.textContent = "1. Bölüm: CIA Üçlüsü";
+                stageBadge.className = "text-xs font-semibold uppercase tracking-wider text-sky-400";
+            } else {
+                stageBadge.textContent = "2. Bölüm: Güvenlik Önlemleri";
+                stageBadge.className = "text-xs font-semibold uppercase tracking-wider text-indigo-400";
+            }
+
+            counter.textContent = `Vaka ${currentIndex + 1} / ${casesData.length}`;
+            progress.style.width = `${((currentIndex + 1) / casesData.length) * 100}%`;
+            scoreDisplay.textContent = `${totalScore} Puan`;
+        }
+
+        function renderQuestion() {
+            answeredCurrent = false;
+            const q = casesData[currentIndex];
+
+            // Başlık ve ikon güncellemeleri
+            document.getElementById('case-title').textContent = q.title;
+            document.getElementById('case-icon').className = `fa-solid ${q.icon}`;
+            document.getElementById('case-text').textContent = q.text;
+
+            const subtitle = document.getElementById('case-subtitle');
+            const partPill = document.getElementById('part-pill');
+            const iconBox = document.getElementById('case-icon-box');
+
+            if (q.part === 1) {
+                subtitle.textContent = "Bu vakada hangi bilgi güvenliği bileşeni ihlal edilmiştir?";
+                partPill.textContent = "Bölüm 1 • CIA Üçlüsü";
+                partPill.className = "px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30";
+                iconBox.className = "w-9 h-9 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center";
+            } else {
+                subtitle.textContent = "Bu durumu önlemek için hangi güvenlik önlemi alınmalıdır?";
+                partPill.textContent = "Bölüm 2 • Güvenlik Önlemleri";
+                partPill.className = "px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30";
+                iconBox.className = "w-9 h-9 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center";
+            }
+
+            // Geri bildirim ve sonraki butonunu gizle
+            const feedbackBox = document.getElementById('feedback-box');
+            feedbackBox.classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+
+            // Seçenekleri oluştur
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            const letters = ['A', 'B', 'C'];
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = `opt-btn-${idx}`;
+                btn.onclick = () => handleAnswer(idx);
+                btn.className = "option-btn w-full text-left p-4 rounded-2xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 hover:border-indigo-400/60 flex items-center gap-4 group";
+
+                btn.innerHTML = `
+                    <div id="opt-letter-${idx}" class="w-10 h-10 shrink-0 rounded-xl bg-slate-900 border border-slate-600 group-hover:border-indigo-400 group-hover:text-indigo-300 flex items-center justify-center font-bold text-slate-300 transition">
+                        ${letters[idx]}
+                    </div>
+                    <div class="flex-1">
+                        <div class="font-bold text-white text-sm sm:text-base flex items-center gap-2">
+                            <i class="fa-solid ${opt.icon} text-xs text-slate-400"></i>
+                            <span>${opt.label}</span>
+                        </div>
+                        <div class="text-xs sm:text-sm text-slate-400 mt-0.5">${opt.desc}</div>
+                    </div>
+                    <div id="opt-status-${idx}" class="text-lg"></div>
+                `;
+
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selectedIndex) {
+            if (answeredCurrent) return;
+            answeredCurrent = true;
+
+            const q = casesData[currentIndex];
+            const isCorrect = selectedIndex === q.correctIndex;
+
+            // Tüm butonları devre dışı bırak ve renklendir
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`opt-btn-${idx}`);
+                const letter = document.getElementById(`opt-letter-${idx}`);
+                const status = document.getElementById(`opt-status-${idx}`);
+                btn.disabled = true;
+
+                if (idx === q.correctIndex) {
+                    btn.className = "w-full text-left p-4 rounded-2xl bg-emerald-950/70 border-2 border-emerald-500 flex items-center gap-4";
+                    letter.className = "w-10 h-10 shrink-0 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center font-bold";
+                    status.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-400"></i>';
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.className = "w-full text-left p-4 rounded-2xl bg-rose-950/70 border-2 border-rose-500 flex items-center gap-4";
+                    letter.className = "w-10 h-10 shrink-0 rounded-xl bg-rose-500 text-white flex items-center justify-center font-bold";
+                    status.innerHTML = '<i class="fa-solid fa-circle-xmark text-rose-400"></i>';
+                } else {
+                    btn.className = "w-full text-left p-4 rounded-2xl bg-slate-900/40 border border-slate-800 opacity-50 flex items-center gap-4";
+                }
+            });
+
+            // Puan ve ses güncelleme
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackExplanation = document.getElementById('feedback-explanation');
+
+            if (isCorrect) {
+                playTone('correct');
+                totalScore += 10;
+                if (q.part === 1) part1Correct++;
+                else part2Correct++;
+
+                feedbackBox.className = "rounded-2xl p-4 sm:p-5 mb-6 border bg-emerald-950/50 border-emerald-500/40 text-emerald-100 fade-in";
+                feedbackIcon.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-400"></i>';
+                feedbackTitle.textContent = "Harika! Doğru Tespit (+10 Puan)";
+            } else {
+                playTone('wrong');
+                feedbackBox.className = "rounded-2xl p-4 sm:p-5 mb-6 border bg-rose-950/50 border-rose-500/40 text-rose-100 fade-in";
+                feedbackIcon.innerHTML = '<i class="fa-solid fa-circle-info text-rose-400"></i>';
+                feedbackTitle.textContent = "Dikkat! Yanlış Seçim";
+            }
+
+            feedbackExplanation.textContent = q.explanation;
+            feedbackBox.classList.remove('hidden');
+
+            // Üst puanı güncelle
+            document.getElementById('score-display').textContent = `${totalScore} Puan`;
+
+            // İleri butonunu göster
+            const nextBtn = document.getElementById('next-btn');
+            const nextBtnText = document.getElementById('next-btn-text');
+
+            if (currentIndex === 4) {
+                nextBtnText.textContent = "1. Bölümü Tamamla";
+            } else if (currentIndex === casesData.length - 1) {
+                nextBtnText.textContent = "Sonuçları Gör";
+            } else {
+                nextBtnText.textContent = "Sonraki Vaka";
+            }
+            nextBtn.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            playTone('click');
+            // 5. sorudan (index 4) sonra 2. bölüm geçiş ekranını göster
+            if (currentIndex === 4) {
+                document.getElementById('quiz-screen').classList.add('hidden');
+                document.getElementById('mid-score').textContent = `${totalScore} / 50 Puan`;
+                document.getElementById('transition-screen').classList.remove('hidden');
+                return;
+            }
+
+            // Son sorudan sonra sonuç ekranını göster
+            if (currentIndex === casesData.length - 1) {
+                showResults();
+                return;
+            }
+
+            currentIndex++;
+            updateHeader();
+            renderQuestion();
+        }
+
+        function continueToPart2() {
+            playTone('click');
+            currentIndex = 5;
+            document.getElementById('transition-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            updateHeader();
+            renderQuestion();
+        }
+
+        function showResults() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('game-header').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            document.getElementById('final-score').textContent = `${totalScore} / 100`;
+            document.getElementById('part1-score').textContent = `${part1Correct} / 5`;
+            document.getElementById('part2-score').textContent = `${part2Correct} / 5`;
+
+            const rankBadge = document.getElementById('rank-badge');
+            const resultMsg = document.getElementById('result-message');
+
+            if (totalScore >= 80) {
+                rankBadge.textContent = "Siber Güvenlik Uzmanı";
+                resultMsg.textContent = "Muhteşem bir performans! Hem CIA üçlüsünü ayırt etmede hem de siber tehditlere karşı doğru önlemleri seçmede tam bir uzmansın.";
+            } else if (totalScore >= 50) {
+                rankBadge.textContent = "Bilinçli Siber Dedektif";
+                resultMsg.textContent = "Güzel bir başlangıç! Temel kavramların çoğuna hakimsin. Hatalı yaptığın vakaların açıklamalarını tekrar inceleyerek tam puana ulaşabilirsin.";
+            } else {
+                rankBadge.textContent = "Çaylak Siber Gözcü";
+                resultMsg.textContent = "Siber dünyada güvende kalmak için biraz daha pratik yapmalısın. Tekrar oynayarak vaka açıklamalarındaki ipuçlarını inceleyebilirsin!";
+            }
+        }
+
+        function restartGame() {
+            startGame();
+        }
+    </script>
+</body>
+</html>
